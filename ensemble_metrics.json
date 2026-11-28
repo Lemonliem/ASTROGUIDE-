@@ -1,0 +1,214 @@
+{
+  "mae_ensemble": 0.5048,
+  "rmse_ensemble": 0.7827,
+  "bias_ensemble": 0.0827,
+  "mae_ensemble_std": 0.1025,
+  "n_models": 33,
+  "n_test": 55704,
+  "mae_individual_mean": 0.512,
+  "mae_individual_min": 0.5062,
+  "mae_individual_max": 0.5219,
+  "evaluated_at": "2026-11-25T04:52:19+00:00",
+  "dataset": "F:\\SQM\\learn\\v7\\sqm_nowcasting_dataset.pt",
+  "model_dir": "D:\\ML\\Лабы_Проекты\\AiLerning1 — копия\\mod",
+  "models": {
+    "multi_input908480_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.506.pth": {
+      "mae": 0.5062,
+      "rmse": 0.7826,
+      "bias": 0.0705,
+      "mae_from_filename": 0.506
+    },
+    "multi_input188429_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.507.pth": {
+      "mae": 0.5072,
+      "rmse": 0.7843,
+      "bias": 0.0835,
+      "mae_from_filename": 0.507
+    },
+    "multi_input686311_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.507.pth": {
+      "mae": 0.5073,
+      "rmse": 0.7822,
+      "bias": 0.0634,
+      "mae_from_filename": 0.507
+    },
+    "multi_input19297_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.508.pth": {
+      "mae": 0.5079,
+      "rmse": 0.7856,
+      "bias": 0.0861,
+      "mae_from_filename": 0.508
+    },
+    "multi_input831044_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.508.pth": {
+      "mae": 0.5083,
+      "rmse": 0.7852,
+      "bias": 0.0733,
+      "mae_from_filename": 0.508
+    },
+    "multi_input701953_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.509.pth": {
+      "mae": 0.5091,
+      "rmse": 0.7849,
+      "bias": 0.0773,
+      "mae_from_filename": 0.509
+    },
+    "multi_input836724_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.509.pth": {
+      "mae": 0.5087,
+      "rmse": 0.7896,
+      "bias": 0.0639,
+      "mae_from_filename": 0.509
+    },
+    "multi_input85075_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.509.pth": {
+      "mae": 0.5088,
+      "rmse": 0.7875,
+      "bias": 0.1018,
+      "mae_from_filename": 0.509
+    },
+    "multi_input32480_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.510.pth": {
+      "mae": 0.5101,
+      "rmse": 0.7893,
+      "bias": 0.077,
+      "mae_from_filename": 0.51
+    },
+    "multi_input40440_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.510.pth": {
+      "mae": 0.5104,
+      "rmse": 0.7936,
+      "bias": 0.118,
+      "mae_from_filename": 0.51
+    },
+    "multi_input745754_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.510.pth": {
+      "mae": 0.5102,
+      "rmse": 0.7898,
+      "bias": 0.0887,
+      "mae_from_filename": 0.51
+    },
+    "multi_input814151_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.510.pth": {
+      "mae": 0.5104,
+      "rmse": 0.7924,
+      "bias": 0.0824,
+      "mae_from_filename": 0.51
+    },
+    "multi_input184549_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.511.pth": {
+      "mae": 0.5108,
+      "rmse": 0.7882,
+      "bias": 0.0999,
+      "mae_from_filename": 0.511
+    },
+    "multi_input811350_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.511.pth": {
+      "mae": 0.5106,
+      "rmse": 0.7863,
+      "bias": 0.0818,
+      "mae_from_filename": 0.511
+    },
+    "multi_input869583_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.511.pth": {
+      "mae": 0.511,
+      "rmse": 0.7895,
+      "bias": 0.0949,
+      "mae_from_filename": 0.511
+    },
+    "multi_input991349_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.511.pth": {
+      "mae": 0.5107,
+      "rmse": 0.7831,
+      "bias": 0.0482,
+      "mae_from_filename": 0.511
+    },
+    "multi_input407623_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.512.pth": {
+      "mae": 0.5123,
+      "rmse": 0.7874,
+      "bias": 0.0621,
+      "mae_from_filename": 0.512
+    },
+    "multi_input56529_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.512.pth": {
+      "mae": 0.5119,
+      "rmse": 0.7865,
+      "bias": 0.0894,
+      "mae_from_filename": 0.512
+    },
+    "multi_input616356_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.512.pth": {
+      "mae": 0.5119,
+      "rmse": 0.7956,
+      "bias": 0.11,
+      "mae_from_filename": 0.512
+    },
+    "multi_input876819_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.512.pth": {
+      "mae": 0.5123,
+      "rmse": 0.7899,
+      "bias": 0.0973,
+      "mae_from_filename": 0.512
+    },
+    "multi_input627076_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.513.pth": {
+      "mae": 0.5132,
+      "rmse": 0.7927,
+      "bias": 0.0797,
+      "mae_from_filename": 0.513
+    },
+    "multi_input676009_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.513.pth": {
+      "mae": 0.5128,
+      "rmse": 0.7909,
+      "bias": 0.085,
+      "mae_from_filename": 0.513
+    },
+    "multi_input707434_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.513.pth": {
+      "mae": 0.5135,
+      "rmse": 0.7948,
+      "bias": 0.0723,
+      "mae_from_filename": 0.513
+    },
+    "multi_input279461_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.514.pth": {
+      "mae": 0.5144,
+      "rmse": 0.7856,
+      "bias": 0.0732,
+      "mae_from_filename": 0.514
+    },
+    "multi_input437813_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.514.pth": {
+      "mae": 0.5138,
+      "rmse": 0.7858,
+      "bias": 0.0797,
+      "mae_from_filename": 0.514
+    },
+    "multi_input742392_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.514.pth": {
+      "mae": 0.5136,
+      "rmse": 0.7873,
+      "bias": 0.0811,
+      "mae_from_filename": 0.514
+    },
+    "multi_input696911_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.515.pth": {
+      "mae": 0.5148,
+      "rmse": 0.7915,
+      "bias": 0.113,
+      "mae_from_filename": 0.515
+    },
+    "multi_input72300_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.515.pth": {
+      "mae": 0.5152,
+      "rmse": 0.8031,
+      "bias": 0.0873,
+      "mae_from_filename": 0.515
+    },
+    "multi_input971971_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.515.pth": {
+      "mae": 0.5154,
+      "rmse": 0.7916,
+      "bias": 0.0816,
+      "mae_from_filename": 0.515
+    },
+    "multi_input979818_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.515.pth": {
+      "mae": 0.5154,
+      "rmse": 0.7862,
+      "bias": 0.0611,
+      "mae_from_filename": 0.515
+    },
+    "multi_input379029_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.516.pth": {
+      "mae": 0.5163,
+      "rmse": 0.7913,
+      "bias": 0.0713,
+      "mae_from_filename": 0.516
+    },
+    "multi_input29014_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.518.pth": {
+      "mae": 0.5183,
+      "rmse": 0.7989,
+      "bias": 0.0778,
+      "mae_from_filename": 0.518
+    },
+    "multi_input473546_bs1024_lr0.001_do0.25_wd1e-05_testMAE0.522.pth": {
+      "mae": 0.5219,
+      "rmse": 0.7946,
+      "bias": 0.0975,
+      "mae_from_filename": 0.522
+    }
+  }
+}

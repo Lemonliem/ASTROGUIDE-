@@ -1,0 +1,13 @@
+# Зависимости production-инференса (inference/ + run_inference.py)
+torch>=2.0
+numpy>=1.24
+pandas>=2.0
+requests>=2.31
+astropy>=6.0
+timezonefinder>=6.5
+h5py>=3.10
+pyhdf>=0.11          # HDF4 для MOD10A1F
+pyproj>=3.6
+# опционально:
+rasterio>=1.3        # только если используешь локальный DEM (SQM_DEM_TIF)
+earthaccess>=0.10    # только для автодозагрузки MOD10A1F

@@ -1,0 +1,20 @@
+dash>=2.16
+dash-bootstrap-components>=1.6
+plotly>=5.20
+numpy>=1.26
+pandas>=2.0
+astropy>=6.0
+pyarrow>=15.0
+Pillow>=10.0
+
+# --- инференс SQM (пакет ../inference) ---
+torch>=2.0
+requests>=2.31
+h5py>=3.10
+pyhdf>=0.11          # HDF4 для MOD10A1F (на Windows удобнее ставить через conda-forge)
+pyproj>=3.6
+timezonefinder>=6.5
+
+# опционально
+# rasterio>=1.3      # локальный DEM вместо OpenTopoData
+# earthaccess>=0.10  # автодозагрузка MOD10A1F
