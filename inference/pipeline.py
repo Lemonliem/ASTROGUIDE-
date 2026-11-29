@@ -117,7 +117,8 @@ class SQMPredictor:
     ) -> pd.DataFrame:
         """
         Возвращает DataFrame:
-            hour_local | ldt | utc | sqm_pred | sun_altitude | moon_altitude | moon_illumination
+            hour_local | ldt | utc | sqm_pred | sqm_std | cloud_cover_low |
+            sun_altitude | moon_altitude | moon_illumination
         """
         lat = float(lat)
         lon = float(lon)
@@ -226,12 +227,20 @@ class SQMPredictor:
             x_scaled, self.groups_index, self.y_mean, self.y_scale
         )
 
+        # [ДОБАВЛЕНО] процент нижней облачности на час прогноза (сырое поле Open-Meteo).
+        # Используется сайтом вместо "разброса между моделями".
+        if "cloud_cover_low" in prepared.columns:
+            low_cloud = pd.to_numeric(prepared["cloud_cover_low"], errors="coerce").to_numpy(dtype=float)
+        else:
+            low_cloud = np.full(len(prepared), np.nan, dtype=float)
+
         result = pd.DataFrame({
             "hour_local": prepared["LDT"].dt.hour.to_numpy(),
             "ldt": prepared["LDT"].to_numpy(),
             "utc": prepared["UTC"].to_numpy(),
             "sqm_pred": np.round(predictions, 3),
             "sqm_std": np.round(spread, 3),
+            "cloud_cover_low": np.round(low_cloud, 0),
             "sun_altitude": np.round(prepared["sun_altitude"].to_numpy(dtype=float), 2),
             "moon_altitude": np.round(prepared["moon_altitude"].to_numpy(dtype=float), 2),
             "moon_illumination": np.round(prepared["moon_illumination"].to_numpy(dtype=float), 3),

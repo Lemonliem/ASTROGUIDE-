@@ -408,12 +408,21 @@ def _sqm_figure(table):
             color=COLORS["muted"],
         )
 
+    # [ДОБАВЛЕНО] в подсказку к столбцу выводим ещё и нижнюю облачность
+    customdata = None
+    hover_template = "%{x}<br>SQM %{y:.2f} mag/arcsec²"
+    if "cloud_cover_low" in table.columns:
+        customdata = table["cloud_cover_low"].astype(float).tolist()
+        hover_template += "<br>Нижняя облачность: %{customdata:.0f} %"
+    hover_template += "<extra></extra>"
+
     fig.add_trace(go.Bar(
         x=hours,
         y=table["sqm_pred"].astype(float).tolist(),
         marker_color=COLORS["accent"],
         error_y=error_y,
-        hovertemplate="%{x}<br>SQM %{y:.2f} mag/arcsec²<extra></extra>",
+        customdata=customdata,
+        hovertemplate=hover_template,
     ))
 
     low = float(table["sqm_pred"].min()) - 1.5
@@ -465,25 +474,33 @@ def _render_result(table, lat, lon):
     muted_cell = {**cell_style, "color": COLORS["muted"], "fontSize": "0.85rem"}
     strong_cell = {**cell_style, "fontWeight": "700", "fontSize": "1.02rem"}
 
-    has_std = "sqm_std" in table.columns
+    has_low_cloud = "cloud_cover_low" in table.columns
 
     header = html.Thead(html.Tr([
         html.Th("Час", style=head_style),
         html.Th("SQM, mag/arcsec²", style=head_style),
-        html.Th("разброс, ±mag", style=head_style),
+        html.Th("нижняя облачность, %", style=head_style),
     ]))
 
     rows = []
     for _, row in table.iterrows():
-        spread = f"{row['sqm_std']:.3f}" if has_std else "—"
+        # [ИЗМЕНЕНО] вместо разброса между моделями показываем прогноз нижней облачности
+        low_cloud = "—"
+        if has_low_cloud:
+            value = row["cloud_cover_low"]
+            # NaN не равен сам себе - так проверяем пропуск без импорта pandas
+            if value == value:
+                try:
+                    low_cloud = f"{float(value):.0f} %"
+                except (TypeError, ValueError):
+                    low_cloud = "—"
         rows.append(html.Tr([
             html.Td(f"{int(row['hour_local']):02d}:00", style=cell_style),
             html.Td(f"{row['sqm_pred']:.2f}", style=strong_cell),
-            html.Td(spread, style=muted_cell),
+            html.Td(low_cloud, style=muted_cell),
         ]))
 
     best = table.loc[table["sqm_pred"].idxmax()]
-    n_models = _ENSEMBLE_SIZE or "N"
 
     return html.Div([
         html.Div(
@@ -507,8 +524,9 @@ def _render_result(table, lat, lon):
             style={"color": "#0A4C86"},
         ),
         html.Div(
-            f"Разброс — стандартное отклонение (σ) между предсказаниями {n_models} "
-            f"моделей ансамбля. Чем меньше, тем увереннее прогноз.",
+            "Нижняя облачность — процент покрытия неба низкими облаками по прогнозу "
+            "Open-Meteo на этот час. Чем выше значение, тем сильнее облака закрывают небо "
+            "и тем хуже условия наблюдений. Результатам с высокой облачностью стоит использовать осторожно.",
             className="small mt-1",
             style={"color": COLORS["muted"], "fontSize": "0.75rem"},
         ),
@@ -557,6 +575,57 @@ nn_form_col = dbc.Col(
     lg=8, md=12,
 )
 
+# nn_metrics_col = dbc.Col(
+#     dbc.Card(
+#         dbc.CardBody([
+#             html.Div("Качество модели", className="small text-uppercase mb-1",
+#                      style={"color": COLORS["muted"], "letterSpacing": "0.06em"}),
+#             html.Div(
+#                 "—",
+#                 id="nn-mae-value",
+#                 style={"fontSize": "2.4rem", "fontWeight": "700",
+#                        "lineHeight": "1.05", "color": COLORS["text"]},
+#             ),
+#             html.Div(
+#                 "MAE ансамбля, mag/arcsec²",
+#                 id="nn-mae-caption",
+#                 className="small mb-3",
+#                 style={"color": COLORS["muted"]},
+#             ),
+#             html.Div(id="nn-mae-details", className="small",
+#                      style={"color": COLORS["muted"]}),
+#             html.Hr(style={"borderColor": COLORS["border"]}),
+#             html.P(
+#                 "Ожидаемая погрешность при инференсе до +- 0.56 mag/arcsec²."
+#                 " "
+#                 "\nАнсамбль сетей MultiInputSQM предсказывает яркость ночного неба "
+#                 "на ночь указаной даты 00.00-05.00. Учитываются облачность и её лаг, "
+#                 "Луна и её закрытие рельефом, световое загрязнение (VIIRS), "
+#                 "снежный покров и поток F10.7.",
+#                 className="mb-0 small",
+#                 style={"color": COLORS["muted"]},
+#             ),
+#         ]),
+#         className="h-100",
+#         style=CARD_STYLE,
+#     ),
+#     lg=4, md=12,
+# )
+
+
+NN_METRICS_MD = """
+Ожидаемая погрешность при инференсе — до ±0.56 mag/arcsec².
+
+Ансамбль сетей MultiInputSQM предсказывает яркость ночного неба
+на ночь указанной даты 00:00–05:00. Учитываются:
+
+- Облачность и её лаг;
+- Луна и её закрытие рельефом;
+- Световое загрязнение (VIIRS);
+- Снежный покров;
+- Поток F10.7.
+"""
+
 nn_metrics_col = dbc.Col(
     dbc.Card(
         dbc.CardBody([
@@ -574,15 +643,16 @@ nn_metrics_col = dbc.Col(
                 className="small mb-3",
                 style={"color": COLORS["muted"]},
             ),
-            html.Div(id="nn-mae-details", className="small",
-                     style={"color": COLORS["muted"]}),
+            html.Div(
+                id="nn-mae-details",
+                className="small mb-3",
+                style={"color": COLORS["muted"]},
+            ),
             html.Hr(style={"borderColor": COLORS["border"]}),
-            html.P(
-                "Ансамбль сетей MultiInputSQM предсказывает яркость ночного неба "
-                "на текущий час и +1…+4 часа. Учитываются облачность и её лаг, "
-                "Луна и её закрытие рельефом, световое загрязнение (VIIRS), "
-                "снежный покров и поток F10.7.",
-                className="mb-0 small",
+            dcc.Markdown(
+                NN_METRICS_MD,
+                link_target="_blank",
+                className="mb-0",
                 style={"color": COLORS["muted"]},
             ),
         ]),
@@ -592,16 +662,59 @@ nn_metrics_col = dbc.Col(
     lg=4, md=12,
 )
 
+
+
 nn_section = html.Div([
     section_title("Нейросеть: яркость ночного неба (SQM)", "nn"),
     dbc.Row([nn_form_col, nn_metrics_col], className="g-4"),
 ], className="mb-5")
 
+
+
 # --- 4. О проекте -----------------------------------------------------------
 ABOUT_MD = """
 **AstroGuide** — учебный проект на *Plotly Dash*.
 - Интерактивная карта звёздного неба
-Документация: [Dash Plotly](https://dash.plotly.com)
+- Модель для предсказания яркость ночного неба (SQM)
+---
+### Список источников
+
+1. **Наборы данных (Data Sets)**
+    - NASA Goddard Space Flight Center. (2023). *VNP46A2 - VIIRS/NPP Gap-Filled Lunar BRDF-Adjusted Nighttime Lights Daily L3 Global 15 arc second Linear Lat Lon Grid* (NPP VIIRS collection 1.0) Data set. GEO Knowledge Hub. https://doi.org/10.60566/t15xg-dmn50
+    - Hall, D. K., & Riggs, G. A. (2021). *MODIS/Terra Snow Cover Daily L3 Global 500m SIN Grid* (MOD10A1, Version 61) Data Set. Boulder, Colorado USA: NASA National Snow and Ice Data Center Distributed Active Archive Center. https://doi.org/10.5067/MODIS/MOD10A1.061
+    - Hall, D. K., & Riggs, G. A. (2020). *MODIS/Terra CGF Snow Cover Daily L3 Global 500m SIN Grid* (MOD10A1F, Version 61) Data Set. Boulder, Colorado USA: NASA National Snow and Ice Data Center Distributed Active Archive Center. https://doi.org/10.5067/MODIS/MOD10A1F.061
+    - Shah, F. R., Peletier, R. F., Noel-Storr, J., Van Der Geest, D., Jurriens, T., Hänel, A., … Poppe, B. (2025). Beyond the clouds: Advanced data analysis of a dutch sky quality meter network. *Monthly Notices of the Royal Astronomical Society*, 542(1), 272–292. https://doi.org/10.1093/mnras/staf1200
+    - Globe at Night. *Maps & Data* Data set. National Optical Astronomy Observatory. https://globeatnight.org/maps-data/ Данные распространяются на условиях лицензии Creative Commons Attribution 4.0 International (CC BY 4.0).
+    - Globe at Night - Sky Brightness Monitoring Network : сайт. — URL: https://globeatnight.org/gan-mn/
+    - DARKERSKY4CE Photometer Network : сайт. — URL: https://darkersky4ce.inaf.it/photometer-network/
+    - Unihedron. *Sky Quality Meter Reports Database* Data set. https://unihedron.com/projects/darksky/database/
+
+2. **API и веб-сервисы**
+    - Solar Radio Flux - Solar Monitoring Program (F10.7) : набор данных. — Canadian Space Agency. — URL: https://www.spaceweather.gc.ca/solar_flux_data/daily_flux_values/fluxtable.txt
+    - Open Topo Data API : сайт. — URL: https://api.opentopodata.org/v1/srtm30m
+    - Zippenfenig, P. (2023). *Open-Meteo.com Weather API* Computer software. Zenodo. https://doi.org/10.5281/ZENODO.7970649
+    - Light Pollution Map : сайт. — URL: https://www.lightpollutionmap.info
+
+3. **Программное обеспечение**
+    - Python 3.10.9 : программное обеспечение. — Python Software Foundation, 2022. — URL: https://www.python.org/downloads/release/python-3109/
+    - Astropy Collaboration, Price-Whelan, A. M., Lim, P. L., Earl, N., et al. (2022). The Astropy Project: Sustaining and Growing a Community-oriented Open-source Project and the Latest Major Release (v5.0) of the Core Package. *The Astrophysical Journal*, 935(2), 167. https://doi.org/10.3847/1538-4357/ac7c74
+    - Paszke, A., Gross, S., Massa, F., Lerer, A., Bradbury, J., Chanan, G., … Chintala, S. (2019). PyTorch: An Imperative Style, High-Performance Deep Learning Library. *Advances in Neural Information Processing Systems*, 32, 8024–8035. https://doi.org/10.48550/arXiv.1912.01703
+    - The pandas development team. (2020). *pandas-dev/pandas: Pandas* Computer software. Zenodo. https://doi.org/10.5281/zenodo.3509134
+    - Harris, C. R., Millman, K. J., van der Walt, S. J., Gommers, R., Virtanen, P., Cournapeau, D., … Oliphant, T. E. (2020). Array programming with NumPy. *Nature*, 585, 357–362. https://doi.org/10.1038/s41586-020-2649-2
+    - Hunter, J. D. (2007). Matplotlib: A 2D Graphics Environment. *Computing in Science & Engineering*, 9(3), 90–95. https://doi.org/10.1109/MCSE.2007.55
+    - Plotly Technologies Inc. (2025). *An interactive, open-source, and browser-based graphing library for Python* (Version 6.3.0) Computer software. Zenodo. https://doi.org/10.5281/zenodo.14503524
+    - Plotly Technologies Inc. (2024). *A data and analytics web app framework for Python, no JavaScript required* (Version 2.18.2) Computer software. Zenodo. https://doi.org/10.5281/zenodo.14182630
+    - Faculty Science Ltd. (2021). *dash-bootstrap-components* (Version 1.6.0) Computer software. GitHub. https://github.com/dbc-team/dash-bootstrap-components
+    - Reitz, K. (2026). *Requests: HTTP for Humans* (Version 2.34.2) Computer software. https://requests.readthedocs.io
+    - Collette, A., Kluyver, T., Caswell, T. A., et al. (2022). *h5py/h5py: 3.7.0* Computer software. Zenodo. https://doi.org/10.5281/zenodo.6575970
+    - Gosselin, A. (2026). *pyhdf: Python interface to the NCSA HDF4 library* (Version 0.11.7) Computer software. GitHub. https://github.com/fhs/pyhdf
+    - pyproj contributors. (2020). *Python interface to PROJ (cartographic projections and coordinate transformations library)* Computer software. Zenodo. https://doi.org/10.5281/zenodo.2592232
+    - Michelfeit, J. (2026). *timezonefinder* Computer software. Zenodo. https://doi.org/10.5281/zenodo.23579731
+    - Apache Arrow contributors. (2024). *Apache Arrow* (Version 15.0.0) Computer software. GitHub. https://github.com/apache/arrow
+    - Clark, A., et al. (2024). *Pillow: The friendly PIL fork* (Version 10.0.0) Computer software. Zenodo. https://doi.org/10.5281/zenodo.5813885
+    - Gillies, S., et al. (2023). *Rasterio: geospatial raster I/O for Python programmers* Computer software. Zenodo. https://doi.org/10.5281/zenodo.2650956
+    - earthaccess contributors. (2024). *earthaccess: programmatic search and access of NASA Earthdata in Python* Computer software. Zenodo. https://doi.org/10.5281/zenodo.7786710
+
 """
 
 about_section = dbc.Row(
